@@ -1,0 +1,7 @@
+name: dsh-cursor-subscription
+version: 0.7.0
+base: origin/master 936fb5b
+local_commit_ahead: 3431b7a (3431b7a adapt, already committed locally)
+uncommitted: package.json pnpm-lock.yaml pnpm-workspace.yaml AGENTS.md README.md README_zh.md release notes
+also_include_from_3431b7a: lib/index.js tests/proto.test.mjs
+note: do not commit; files exported for your own merge

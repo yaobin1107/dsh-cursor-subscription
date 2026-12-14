@@ -2161,3 +2161,89 @@ test("parallel MCP tool calls keep distinct DSH block indexes and resume without
 	assert.equal(written.length, 2, "exactly one MCP result per pending exec");
 });
 
+
+test("a replayed tool result never resumes a finished round, and DSH call ids are minted locally", async () => {
+	const tools = [{
+		name: "bash",
+		description: "run shell",
+		parameters: { type: "object", properties: { command: { type: "string" } }, required: ["command"] },
+	}];
+	const written = [];
+	const runs = [];
+	const makeRun = (withToolCall) => {
+		const queue = withToolCall
+			? [
+				{
+					flags: 0,
+					payload: encodeAgentMcpArgsFrame({
+						id: 1,
+						execId: "exec-bash",
+						name: "bash",
+						toolCallId: "tool-bash",
+						toolName: "bash",
+						args: { command: "pwd" },
+					}),
+				},
+				{ flags: 0, payload: encodeAgentCheckpointFrame() },
+			]
+			: [{ flags: 0, payload: encodeAgentCheckpointFrame() }];
+		const run = {
+			finished: false,
+			stream: { destroyed: false },
+			responseContentType: "application/connect+proto",
+			frames: { next: async () => queue.shift(), resume() {} },
+			async start() {},
+			writeMessage(bytes) {
+				written.push(Buffer.from(bytes));
+				return true;
+			},
+			async waitForResponse() { return 200; },
+			startHeartbeat() {},
+			abort() { this.close(); },
+			close() { this.finished = true; this.stream.destroyed = true; },
+		};
+		runs.push(run);
+		return run;
+	};
+	const adapter = new CursorAdapter({
+		auth: { accessToken: async () => "test-token" },
+		settings: () => resolveCursorSettings(),
+		createAgentRun: () => makeRun(runs.length === 0),
+	});
+	const base = {
+		provider: "cursor-subscription",
+		model: "test-model",
+		sessionId: "mcp-replay",
+		tools,
+	};
+	const first = [];
+	for await (const chunk of adapter.stream({
+		...base,
+		messages: [{ role: "user", content: [{ type: "text", text: "inspect" }] }],
+	})) first.push(chunk);
+
+	const call = first.find((chunk) => chunk.type === "block-end" && chunk.block?.type === "tool-call")?.block;
+	assert.ok(call, "the round emits one DSH tool call");
+	assert.notEqual(call.id, "tool-bash", "the DSH call id must not reuse Cursor's toolCallId");
+
+	const messages = [
+		{ role: "user", content: [{ type: "text", text: "inspect" }] },
+		{ role: "assistant", content: [{ type: "tool-call", id: call.id, name: call.name, arguments: call.arguments }] },
+		{
+			role: "user",
+			content: [{ type: "tool-result", toolCallId: call.id, content: [{ type: "text", text: "ok" }], isError: false }],
+		},
+	];
+
+	written.length = 0;
+	for await (const chunk of adapter.stream({ ...base, messages })) void chunk;
+	assert.equal(runs.length, 1, "a fresh tool result resumes the live run");
+	assert.equal(written.length, 1, "the resumed round hands Cursor exactly one result");
+
+	// The same step re-run by DSH replays the same tool result: resuming here
+	// would re-deliver it on a run whose caller context has already advanced.
+	written.length = 0;
+	for await (const chunk of adapter.stream({ ...base, messages })) void chunk;
+	assert.equal(runs.length, 2, "replaying the same result must cold-start instead of resuming");
+	assert.equal(written.length, 1, "the cold start writes only its own request payload");
+});

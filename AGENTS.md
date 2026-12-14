@@ -127,8 +127,9 @@ plugin-load failure.
   `name@version` / DSH version pair, grant an exemption with
   `dsh plugin --profile web allow-version dsh-cursor-subscription@<version>
   --dsh-version <dsh-version> --accept-risk`. The 0.1.x line is not covered by
-  version 0.6.12 or later, and 0.2.0-rc.2 is not covered by 0.6.11 or earlier:
-  a stale peer range reads as a load failure, not as a missing feature.
+  version 0.6.12 or later; the 0.2.0-rc line is covered by 0.6.12–0.6.x but not
+  by 0.7.0 or later; DSH 0.3.0-rc is not covered by 0.6.x or earlier: a stale
+  peer range reads as a load failure, not as a missing feature.
 - A boot failure reading `... .volatile is not a function` while importing the
   plugin means `@deepseek-ai/schemastery` resolved to a pre-3.18.3 copy, which
   has no `volatile()`. That library is a runtime dependency of this plugin, so a
