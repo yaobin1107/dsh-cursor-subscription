@@ -91,6 +91,25 @@ locale runtime supports language packs; elsewhere the panel silently stays
 zh/en. A missing language in that list is a locale-runtime question, not a
 plugin-load failure.
 
+**Runtime settings -> Available models** is a multi-select checkbox list with
+Select all / Clear. The checked set is the provider's available models: after
+saving, the chat picker lists only those. An empty selection means "no
+restriction" and exposes every model the Cursor API returns, so an empty array
+is a valid configuration, not an unconfigured one. The list itself comes only
+from `GetUsableModels`; when discovery fails the page shows no entries and asks
+for a refresh instead of substituting a built-in list. A previously checked ID
+that the API no longer returns stays visible (and checked) so it is not dropped
+silently.
+
+The native DSH Go panel (`dshGo.panel`, id `cursor-settings`) mirrors the same
+setting: tap a model row to toggle it, use Select all / Clear, then Save models.
+It declares the `host-root` capability, so on an App that supports it the panel
+also shows **Open web settings**, which hands off to the host's web settings
+page. That handoff is an immediate result of an explicit tap (an App requirement
+for `hostRoot`); on an App without `host-root` the button is absent and nothing
+breaks. Model edits in the panel are a draft until saved, and the panel header
+shows both the saved and pending counts.
+
 ## Failure handling
 
 - If the settings page reports "无法读取 Cursor 状态" the loopback RPC failed;

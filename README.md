@@ -1,5 +1,7 @@
 # DSH Cursor Subscription
 
+Pick the models you want under **Settings → Cursor subscription → Runtime settings**: check any number of them (a Select all button is there too) and save. The checked set becomes the provider's available models, so the chat picker only lists those; leaving everything unchecked means no restriction and shows every model the API returns. Then pick a concrete model from the **Cursor** group in the chat picker. Later saved changes apply to the next picker read without restarting. DSH Go hosts that provide the native `dshGo.panel` API can open **Features → Cursor subscription** to manage the same profile setting, plus a button that hands off to the web settings page.
+
 **English** | [简体中文](README_zh.md)
 
 Sign in to your Cursor account and use your Cursor subscription directly from DeepSeek Harness—without an API key and without depending on the Cursor IDE or Cursor CLI. The plugin preserves DSH's existing session, tool, and permission systems: once signed in, you can select Cursor subscription models from the model picker, while agent tool calls are executed through DSH's local toolset.
@@ -10,11 +12,11 @@ Sign in to your Cursor account and use your Cursor subscription directly from De
 
 - Use a Cursor subscription directly in DSH through browser-based PKCE sign-in—no API key required.
 - Store credentials in DSH's local credential store and refresh access tokens automatically.
-- Discover models available to the current account dynamically through Cursor's `GetUsableModels`, with a built-in fallback list if discovery fails.
+- Discover models available to the current account dynamically through Cursor's `GetUsableModels`. The list comes only from the API: if discovery fails the page says so and asks for a refresh instead of showing made-up entries.
 - Stream conversations with reasoning output, image attachments, and DSH tool calls.
 - View sign-in status and token expiration in the settings page, which labels itself with the installed build version.
 - View and manually refresh subscription usage as Cursor's own dashboard lays it out: an included-usage table with the Cursor Models and Other Models pools, each followed by the models that drew on it, with token counts and percentages per row, plus included requests, on-demand spend, and the billing cycle.
-- View and manually refresh the models available to the current account, listed by name instead of Cursor's response order.
+- View and manually refresh the models available to the current account, listed by name instead of Cursor's response order, and check the subset the provider should expose.
 - Configure the per-run tool-round limit, the HTTP retry policy, and whether every step replays the full history from the settings page.
 - Read the settings page in Simplified Chinese, English, Traditional Chinese, Japanese, Korean, Spanish, French, German, Italian, Brazilian Portuguese, Russian, or Arabic. The panel mirrors itself for Arabic; contributed languages join DSH's own language picker under **Settings → General → Language** and fall back to English outside the panel.
 
@@ -74,7 +76,8 @@ If DSH is running, restart it manually after installation or an update.
 ## Troubleshooting
 
 - **DSH still reports that you are signed out after sign-in:** Make sure the browser completed the entire authorization flow and redirected to the completion page. Polling waits for up to approximately 2.5 minutes.
-- **The model list is empty:** `GetUsableModels` depends on the account type. If discovery fails, the plugin uses its built-in model list, and you can still enter a model name manually.
+- **The model list is empty:** `GetUsableModels` depends on the account type. The plugin shows no made-up entries; if discovery fails the page says so, and Refresh retries. Check the Cursor account itself when it keeps failing.
+- **The chat picker shows only a few Cursor models:** the available set is the checked one under **Runtime settings → Available models**. Uncheck nothing (clear the selection) to expose every model the API returns.
 - **Requests return 401:** If the access token has expired and the refresh token is no longer valid, sign in again from the settings page.
 - **DSH fails to start with `cannot get property "webServer" without inject`:** The installed DSH's Connection plugin does not declare `webServer`, which the older channel registration relied on. Install version 0.5.8 or later of this plugin.
 - **DSH fails to start with `Plugin dsh-cursor-subscription@... is incompatible with dsh ...`, or warns `patch: entry "cursor-subscription" not found`:** Since DSH 0.2.0-rc.2, a profile refuses to load a plugin whose declared DSH peer ranges do not cover the running DSH version, and a refused plugin contributes no `cursor-subscription` entry — so the profile's own patch for that entry reports it as missing. Version 0.7.0 and later declare the 0.3.0-rc line; 0.6.12–0.6.x declare the 0.2.0-rc line; 0.6.11 and earlier declare the 0.1.x line only. Install the build that matches your DSH, or accept the risk explicitly for one exact version pair with `dsh plugin --profile web allow-version dsh-cursor-subscription@<version> --dsh-version <dsh-version> --accept-risk`.

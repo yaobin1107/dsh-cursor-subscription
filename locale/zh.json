@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Cursor 订阅",
+    "description": "在 DSH 中登录 Cursor 账户并使用订阅模型。在设置 → Cursor 订阅中勾选要暴露的模型（可多选、可全选，全不选表示不限制），然后在聊天模型选择器的「Cursor」分组里直接选具体模型。",
+    "detail": "README_zh.md"
+  }
+}

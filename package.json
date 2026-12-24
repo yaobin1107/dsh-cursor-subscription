@@ -1,20 +1,24 @@
 {
   "name": "dsh-cursor-subscription",
-  "version": "0.7.0",
+  "version": "0.8.8",
   "packageManager": "pnpm@11.19.0",
-  "description": "Cursor subscription for DeepSeek Harness with browser login, token refresh, model discovery, and the Cursor Agent chat protocol (DSH 0.3.0-rc line)",
+  "description": "在 DeepSeek Harness 中使用 Cursor 订阅，支持浏览器登录、模型选择与 DSH Go 原生配置。",
   "type": "module",
   "main": "./lib/index.js",
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
     "./proto": "./lib/proto.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "files": [
     "lib/*.js",
     "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
     "README.md",
     "README_zh.md",
     "AGENTS.md",
@@ -32,6 +36,33 @@
         "@deepseek-ai/dsh-client-ui-tool"
       ],
       "platform": "web"
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "Cursor 订阅",
+      "en": "Cursor subscription"
+    },
+    "icon": "globe",
+    "capabilities": [
+      "host-root"
+    ],
+    "contributes": {
+      "panels": [
+        {
+          "id": "cursor-settings",
+          "title": {
+            "zh": "Cursor 订阅",
+            "en": "Cursor models"
+          },
+          "icon": "globe",
+          "placement": [
+            "features",
+            "session.tab"
+          ]
+        }
+      ]
     }
   },
   "scripts": {
@@ -60,23 +91,24 @@
     "registry": "https://registry.npmjs.org/"
   },
   "engines": {
-    "node": "^22.19.0 || >=24.0.0"
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": "^0.3.0-rc.2"
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "^3.20.0"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "~4.2.0",
-    "@deepseek-ai/dsh-client-connection": "^0.3.0-rc.1",
-    "@deepseek-ai/dsh-client-locale": "^0.3.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-primitives": "^0.3.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-settings": "^0.3.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-slots": "^0.3.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-tool": "^0.3.0-rc.1",
-    "@deepseek-ai/dsh-credentials": "^0.3.0-rc.1",
-    "@deepseek-ai/dsh-llm": "^0.3.0-rc.1",
-    "@deepseek-ai/dsh-settings": "^0.3.0-rc.1",
-    "@deepseek-ai/dsh-tools": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-connection": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-locale": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-primitives": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-settings": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-slots": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-tool": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-credentials": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-llm": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-settings": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-tools": "^0.3.0-rc.2",
     "react": "^18.2.0"
   }
 }

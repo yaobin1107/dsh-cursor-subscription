@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Cursor subscription",
+    "description": "Sign in to Cursor and use your subscription models in DSH. Check the models to expose under Settings → Cursor subscription (multi-select, select all; nothing checked means no restriction), then pick a concrete model from the Cursor group in the chat picker.",
+    "detail": "README.md"
+  }
+}
