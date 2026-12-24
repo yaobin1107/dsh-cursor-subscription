@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { apply, inject, name, CHANNEL } from "../lib/index.js";
 
 /**
@@ -184,10 +185,30 @@ function host({ withWebServer = true, withRegister = true, providerDeclaresWebSe
 test("inject declares the services the provider and account RPC need", () => {
 	assert.ok(inject.includes("llm"), "inject must declare llm: apply registers the Cursor adapter");
 	assert.ok(inject.includes("credentials"), "inject must declare credentials: the OAuth store needs it");
-	assert.ok(inject.includes("connection"), "inject must declare connection: the account channel is mounted through it");
+	// The account channel is optional: a profile without a web server still has
+	// to load the Cursor provider. `connection` is therefore requested at apply
+	// time through `ctx.inject([...])`, which cordis only starts once every
+	// service exists, instead of being a static `inject` entry that would gate
+	// the whole plugin.
+	assert.ok(
+		!inject.includes("connection"),
+		"connection must be an apply-time ctx.inject request: a static entry would keep the provider out of profiles without Connection",
+	);
 	assert.ok(
 		!inject.includes("webServer"),
 		"webServer belongs to the channel-mounting Context only: requiring it would keep the Cursor provider out of every profile without a web server",
+	);
+});
+
+test("apply requests the channel services through a nested inject", async () => {
+	// The mount is what makes the account channel reachable; it must be asked
+	// for at apply time, on its own Context, so its absence degrades the panel
+	// instead of failing the plugin tree.
+	const source = await readFile(new URL("../lib/index.js", import.meta.url), "utf8");
+	assert.match(
+		source,
+		/ctx\.inject\(\["connection",\s*"webServer"\]/, 
+		"the account channel needs an owner Context that declares connection and webServer",
 	);
 });
 

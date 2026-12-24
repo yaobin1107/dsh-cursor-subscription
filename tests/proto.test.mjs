@@ -726,27 +726,18 @@ test("the adapter sorts both the picker list and the RPC list", async () => {
 	);
 });
 
-test("the fallback list is sorted by name too", async () => {
+test("a failed model discovery lists nothing instead of a built-in fallback", async () => {
+	// The API is the only source of model entries. A hard-coded list would
+	// advertise IDs the account may not be able to call and would hide the fact
+	// that discovery failed, so both surfaces report an empty list.
 	const adapter = new CursorAdapter({
 		auth: { accessToken: async () => "token" },
 		fetchModels: async () => {
 			throw new Error("offline");
 		},
 	});
-	const listed = await adapter.listModels("cursor-subscription");
-	assert.deepEqual(listed.map((model) => model.id), [
-		"claude-3.5-sonnet",
-		"claude-4-sonnet",
-		"claude-sonnet-4",
-		"composer-2",
-		"cursor-small",
-		"gemini-2.5-pro",
-		"gpt-4.1",
-		"gpt-4o",
-		"o3",
-		"o4-mini",
-	]);
-	assert.ok(listed.every((model) => typeof model.name === "string" && model.name.length > 0));
+	assert.deepEqual(await adapter.listModels("cursor-subscription"), []);
+	assert.deepEqual(await adapter.listModelsForRpc(), [], "the settings list reports the same empty result");
 });
 
 test("an exec this build cannot decode keeps its field number so it can be answered", () => {
@@ -1453,6 +1444,7 @@ test("Cursor settings RPC reads and updates only public runtime fields", async (
 		retryIntervalMs: 10,
 		retryHttpStatusCodes: [429, 503],
 		replayHistoryEachStep: true,
+		selectedModelIds: [],
 		revision: 5,
 	});
 });
