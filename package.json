@@ -1,6 +1,6 @@
 {
   "name": "dsh-cursor-subscription",
-  "version": "0.8.8",
+  "version": "0.8.9",
   "packageManager": "pnpm@11.19.0",
   "description": "在 DeepSeek Harness 中使用 Cursor 订阅，支持浏览器登录、模型选择与 DSH Go 原生配置。",
   "type": "module",

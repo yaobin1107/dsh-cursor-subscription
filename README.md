@@ -75,6 +75,14 @@ If DSH is running, restart it manually after installation or an update.
 
 ## Troubleshooting
 
+- **The browser says the sign-in is ready but the plugin reports login failed**:
+  versions up to 0.8.8 only understood the legacy `accessToken`/`refreshToken`
+  response. Accounts migrated to Grok Build (xAI) tokens receive
+  `xaiAccessToken`/`xaiRefreshToken`/`xaiAccessTokenExpiresAt`/`xaiIssuer`
+  instead. From 0.8.9 both formats are parsed, persisted, and refreshed. Retry
+  the browser sign-in after upgrading; the second error line now names the
+  actual cause instead of showing only the generic message.
+
 - **DSH still reports that you are signed out after sign-in:** Make sure the browser completed the entire authorization flow and redirected to the completion page. Polling waits for up to approximately 2.5 minutes.
 - **The model list is empty:** `GetUsableModels` depends on the account type. The plugin shows no made-up entries; if discovery fails the page says so, and Refresh retries. Check the Cursor account itself when it keeps failing.
 - **The chat picker shows only a few Cursor models:** the available set is the checked one under **Runtime settings → Available models**. Uncheck nothing (clear the selection) to expose every model the API returns.
